@@ -1,0 +1,8 @@
+{
+  "name": "catalogued",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Catalogue D: BetKing Bundesliga odds collector (HT/FT 1X). Read-only, never places a bet.",
+  "scripts": { "start": "bash run.sh odds", "probe": "bash run.sh probe", "setup": "bash run.sh setup", "test": "bash run.sh test" },
+  "dependencies": { "playwright": "^1.49.0" }
+}
