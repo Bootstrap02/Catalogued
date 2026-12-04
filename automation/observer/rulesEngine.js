@@ -4,16 +4,15 @@ const { OPTIONS, BY_ID, oddsFor } = require('./options');
 const { buildOccurrences, missedSeasons } = require('./charts');
 const { topQuarterAverage } = require('./percentile');
 
-// percentile -> { band, seasons, stake }
+// THE RULE (two tiers, only the HT/FT 1X option is followed): an option that has been missing for `seasons` completed seasons in a row is a
+// signal, where `seasons` is 3 for every percentile, except a percentile BELOW `lowPercentileBelow` (20), which needs only 2.
+// rules.json: { "lowPercentileBelow": 20, "lowSeasons": 2, "seasons": 3 }
 function ruleFor(percentile, rules) {
-  const band = percentile <= rules.firstBandUpTo ? 0 : Math.ceil((percentile - rules.firstBandUpTo) / rules.bandWidth);
-  const seasons = rules.firstBandSeasons + band * rules.extraSeasonsPerBand;
-  const ladder = rules.baseStake + band * rules.stakeStep;
-  const stake = rules.capAppliesTo === 'final'
-    ? Math.min(ladder * rules.multiplier, rules.stakeCap)
-    : Math.min(ladder, rules.stakeCap) * rules.multiplier;
-  return { band, seasons, stake, base: Math.min(ladder, rules.stakeCap) };
+  const low = percentile < rules.lowPercentileBelow;
+  return { band: low ? 0 : 1, seasons: low ? rules.lowSeasons : rules.seasons, stake: null, base: null };
 }
+// how the owner reads the tier of a percentile
+const bandLabel = (band, rules) => (band === 0 ? `below ${rules.lowPercentileBelow}` : `${rules.lowPercentileBelow} and above`);
 
 // odds records of ONE complete odds cycle -> { TEAM: { OPTION_ID: [odds in each of its fixtures] } }
 function teamOptionOdds(records) {
@@ -87,9 +86,8 @@ function decideToSend(signals, sent) {
 function describe(signal) {
   return [
     `${signal.teamName || signal.team} (${signal.leagueName}): no ${signal.option} for ${signal.missed} completed season(s).`,
-    `Percentile (average of the highest quarter of its ${signal.odds} odds): ${signal.percentile}  ->  band ${signal.band}: needs ${signal.seasons} season(s) missed.`,
-    `Stake target: N${signal.stake} (base N${signal.base} x multiplier ${signal.multiplier}).`,
+    `Percentile (average of the highest quarter of its ${signal.odds} odds): ${signal.percentile}  ->  needs ${signal.seasons} season(s) missed.`,
   ];
 }
 
-module.exports = { ruleFor, teamOptionOdds, buildPercentileTable, signalsFrom, tableToCsv, evaluate, decideToSend, describe };
+module.exports = { bandLabel, ruleFor, teamOptionOdds, buildPercentileTable, signalsFrom, tableToCsv, evaluate, decideToSend, describe };

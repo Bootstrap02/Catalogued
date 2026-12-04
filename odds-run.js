@@ -1,20 +1,26 @@
-// CATALOGUE D: THE BUNDESLIGA ODDS COLLECTOR. It reads the HT/FT odds of every team in the Bundesliga ("Kings Bundliga", 34 rounds),
-// sends them to the Bundesliga backend, and STOPS. Start it by hand, at any time, on YOUR OWN computer. It never bets, never types,
-// never logs in. It does NOT record results or send signals (that is Catalogue C).
+// CATALOGUEA ODDS COLLECTOR. It reads the odds of every team in the four BetKing virtual leagues, sends them to the shared
+// database (the backend), and STOPS. A one-day job that you start by hand, at any time, on YOUR OWN computer.
+// It never bets, never types, never logs in. It does NOT record results or send signals (that is the results recorder).
 //
-//   node odds-run.js                      collect until the league has its whole season of odds; then upload and stop
-//   node odds-run.js --odds-probe         read ONE fixture's HT/FT odds, print what the site shows and how long it takes, then stop.  RUN THIS FIRST.
+//   node odds-run.js                      all four leagues (epl, laliga, seriea, champions), until every one has its whole season of odds; then it uploads and stops
+//   node odds-run.js --league epl,laliga  only some leagues
+//   node odds-run.js --odds-probe         read ONE fixture's HT/FT odds, print what the site shows and
+//                                         how long it takes, then stop.  RUN THIS FIRST.
 //   node odds-run.js --upload-only        send odds that are saved here but were never uploaded, then stop
-//   node odds-run.js --once               one look at the league, then stop (a quick check; collects nothing useful)
-//   node odds-run.js --headed             show the browser window (default: no window)
+//   node odds-run.js --once               one look at every league, then stop (a quick check; collects nothing useful)
+//   node odds-run.js --headed             show the browser windows (default: no windows, so every tab stays awake)
 //   node odds-run.js --account other      use another saved browser profile (default: "odds", never logged in)
 //   node odds-run.js --no-sync            keep the odds on this computer only (nothing is uploaded)
 //
-// It goes to the league's page and STAYS there, looking every 15 seconds. The page shows 4 rounds ahead and a new round comes in
-// every 1.5 minutes: each new round is read at once. If the league is in the middle of a season it WAITS until week 1 is on screen,
-// then records every new round until it has weeks 1..34 (about 51 minutes). It keeps the odds on this computer while collecting and
-// sends them to the backend when the season is COMPLETE; they replace the previous cycle. Only the HT/FT market is read.
-// Records: automation/artifacts/observer/bundesliga/odds.ndjson, odds-state.json     Log: odds.log
+// What it does, for each league (all four at the same time, each in its own tab):
+//  * it goes to the league's page and STAYS there, looking every 20 seconds. The page shows 4 rounds ahead and a
+//    new round comes in every 3 minutes: each new round is read at once, as soon as it appears.
+//  * if the league is in the middle of a season it WAITS until week 1 is on screen (you can start it at any time), then records
+//    every new round until it has weeks 1..38 (Kings Champions 1..35). A season is 114 minutes (Champions 105), so after week 1 it
+//    takes about 2 hours.
+//  * the odds are kept on this computer while collecting. When a league is COMPLETE they are sent to the database, where they
+//    OVERWRITE that league's previous cycle. When all leagues are done the program stops.
+// Records: automation/artifacts/observer/<league>/odds.ndjson, odds-state.json     Log: odds.log
 
 process.env.AUTOMATION_MODE = 'betking-live';
 const fs = require('node:fs');
@@ -43,10 +49,10 @@ async function main() {
   const evidenceDir = path.join(dir, 'evidence');
   fs.mkdirSync(evidenceDir, { recursive: true });
   const log = createLog(dir, 'odds');
-  const projectName = process.env.LALIGA_PROJECT_NAME || 'Catalogue D (Bundesliga odds)';
+  const projectName = process.env.LALIGA_PROJECT_NAME || 'Cataloguea Odds Collector';
   const backend = loadBackend(__dirname, argv);
   const announce = createAnnouncer({ backend, projectName, account, log });
-  if (!backend) log('No backend is set up (bash run.sh setup): the odds stay on this computer and the recorder cannot receive them.');
+  if (!backend) log('No backend is set up (npm run laliga:sync-setup): the odds stay on this computer and the recorder cannot receive them.');
 
   // stores and uploaders do not need the browser, so anything left over from an earlier run is sent first
   const stores = Object.fromEntries(leagues.map((league) => [league.key, createOddsStore({ dir, league })]));

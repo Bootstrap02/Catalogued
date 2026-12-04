@@ -1,14 +1,13 @@
-// THE ONE STAKE OPTION these projects record, seen from ONE TEAM's point of view:
-//   HT/FT 1X   the team LEADS at half-time and the match is a DRAW at full time ("win at half-time, draw at the end").
-// An option says (a) when a finished match counts as a hit for a team, and (b) which selection of the fixture's odds list holds the
-// odds for that team, depending on whether the team is home or away. On the site the HT/FT selections are written home/away
-// (1 = home, X = draw, 2 = away), so for a home team the selection is "1/X" and for an away team it is "2/X".
-// To add another option later, add one more `add({...})` line below: everything else follows from this list.
+// THE ONE STAKE OPTION the owner follows now: HT/FT 1X = a team LEADS AT HALF-TIME and the match ends in a DRAW.
+// Seen from ONE TEAM's point of view. The option says (a) when a finished match counts as a hit for a team, and (b) which selection of
+// the fixture's HT/FT odds holds the odds for that team: "1/X" when the team is home, "2/X" when it is away.
+// (The 21 other options, total goals, correct scores and half-time correct scores, were dropped: see the owner's decision of 2026-12-03.)
 const flip = (score) => score.split('-').reverse().join('-');
 
 const OPTIONS = [];
 const add = (option) => OPTIONS.push(Object.freeze(option));
 
+// HT/FT. Selections on the site are written home/away: 1 = home, X = draw, 2 = away.
 add({ id: 'HTFT_1X', group: 'HTFT', label: 'HT/FT 1X (leads at half-time, draw at full time)', hit: (t) => t.ht.diff > 0 && t.ft.diff === 0, selection: (side) => (side === 'HOME' ? '1/X' : '2/X') });
 
 const BY_ID = Object.freeze(Object.fromEntries(OPTIONS.map((option) => [option.id, option])));

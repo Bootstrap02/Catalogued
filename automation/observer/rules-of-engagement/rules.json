@@ -1,0 +1,6 @@
+{
+  "_about": "RULES OF ENGAGEMENT. Only the HT/FT 1X option is followed (a team leads at half-time and the match ends in a draw). A signal = that option has been MISSING for `seasons` completed seasons in a row (3), or `lowSeasons` (2) when the option's percentile is BELOW `lowPercentileBelow` (20). The percentile is the average of the highest quarter of the team's 38 odds (35 in Kings Champions). Change a number here and the next run uses it. The saved tallies hold only counts of missed seasons, so changing these numbers never harms saved data.",
+  "lowPercentileBelow": 20,
+  "lowSeasons": 2,
+  "seasons": 3
+}
